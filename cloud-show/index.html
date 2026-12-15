@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMCI Show Designer</title>
+  <link rel="stylesheet" href="/cloud-show/cloud-show.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-name">Show Designer</div>
+    <div class="topbar-where" id="showWhere"></div>
+    <div class="topbar-spacer"></div>
+    <nav class="steps" id="stepNav" aria-label="Where you are"></nav>
+  </header>
+
+  <main class="shell">
+    <section class="screen" id="screen-start">
+      <div class="screen-head">
+        <h1>Build a show</h1>
+        <p>Pick a rig, drop in the video, and say when it changes. Nothing to measure.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your shows</h2>
+          <span class="pill" id="showCount">0 saved</span>
+        </div>
+        <div class="show-list" id="showList"></div>
+        <p class="note" id="storageNote" hidden>
+          This browser will not let the page save anything, so a show here lasts
+          only until you close the tab. Export it before you go.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Start a new one</h2></div>
+        <label class="field">
+          <span>What is this show called?</span>
+          <input id="newName" type="text" placeholder="Brigade Diwali 2026">
+        </label>
+        <div class="control-label">On which rig?</div>
+        <div class="rig-grid" id="rigGrid"></div>
+        <div class="row">
+          <button class="btn primary" id="createBtn" type="button">Create the show</button>
+          <label class="btn">Import a rig file<input id="rigFile" type="file" accept=".json,application/json" hidden></label>
+          <label class="btn">Open a show file<input id="showFile" type="file" accept=".json,application/json" hidden></label>
+        </div>
+        <div class="error" id="startError" role="alert"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-video" hidden>
+      <div class="screen-head">
+        <h1>Which video is this show for?</h1>
+        <p>The final render, the one that will actually play. We read its length and size; nothing is uploaded anywhere.</p>
+      </div>
+      <div class="panel">
+        <label class="btn primary">Choose the video<input id="videoFile" type="file" accept="video/*" hidden></label>
+        <div class="video-summary" id="videoSummary">No video chosen yet.</div>
+        <video id="video" class="video-stage" playsinline preload="metadata"></video>
+        <div class="row">
+          <button class="btn" id="videoBack" type="button">Back</button>
+          <button class="btn primary" id="videoNext" type="button" disabled>Next &mdash; mark the moments</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-moments" hidden>
+      <div class="screen-head">
+        <h1>When does the video change?</h1>
+        <p>That is the only thing we need to know about it. Everything after this is a shape per moment.</p>
+      </div>
+      <div class="moments-layout">
+        <div class="panel">
+          <video id="momentVideo" class="video-stage" playsinline preload="metadata"></video>
+          <div class="row">
+            <button class="btn" id="playPause" type="button" aria-label="Play or pause the video">Play</button>
+            <span class="mono" id="videoClock">0:00 / 0:00</span>
+            <span class="topbar-spacer"></span>
+            <button class="btn primary" id="markBtn" type="button">Mark this frame</button>
+          </div>
+          <div class="timeline" id="timeline" aria-label="The moments you have marked"></div>
+          <div class="control-label" id="gapNote"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Paste the list</h2></div>
+          <label class="field">
+            <span>One per line. <span class="mono">0:12</span>, <span class="mono">37</span> and <span class="mono">1:04.5</span> all work.</span>
+            <textarea id="timesBox" rows="9" spellcheck="false"></textarea>
+          </label>
+          <button class="btn primary" id="useTimesBtn" type="button">Use these marks</button>
+          <div class="error" id="momentsError" role="alert"></div>
+          <div class="panel-head"><h2>Marks</h2><span class="pill" id="momentCount">0</span></div>
+          <div class="show-list" id="momentList"></div>
+          <div class="row">
+            <button class="btn" id="momentsBack" type="button">Back</button>
+            <button class="btn primary" id="momentsNext" type="button">Next &mdash; give them shapes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="screen" id="screen-shape" hidden>
+      <div class="screen-head">
+        <h1 id="shapeHeading">What does it do here?</h1>
+        <p>Pick a shape. Drag a pillar if a shape nearly fits but not quite.</p>
+      </div>
+      <div class="shape-layout">
+        <div class="panel shape-picker">
+          <div class="panel-head"><h2>Shape</h2></div>
+          <div class="shape-list" id="shapeList"></div>
+          <label class="field">
+            <span>How far</span>
+            <input id="howFar" type="range" min="0" max="100" step="5" value="0">
+          </label>
+          <div class="row control-label">
+            <span>packed together</span><span class="topbar-spacer"></span><span>as wide as it goes</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Your rig, from above</h2><span class="pill" id="clearNote"></span></div>
+          <div id="railHost"></div>
+          <div class="row">
+            <button class="btn" id="shapePrev" type="button">Previous moment</button>
+            <button class="btn" id="shapeNext" type="button">Next moment</button>
+            <span class="topbar-spacer"></span>
+            <button class="btn primary" id="toSimulate" type="button">Simulate the show</button>
+          </div>
+        </div>
+        <div class="panel shape-verdict" id="verdictPanel">
+          <div class="panel-head"><h2 id="verdictTitle">Fit</h2></div>
+          <div id="verdictBody"></div>
+          <div class="control-label" id="verdictNumbers"></div>
+        </div>
+      </div>
+    </section>
+    <section class="screen" id="screen-simulate" hidden>
+      <div class="screen-head">
+        <h1>Watch it before the rig does</h1>
+        <p id="simulateNote"></p>
+      </div>
+      <div class="panel">
+        <div id="preview3d" class="preview-3d" aria-label="3D view of the rig running the show"></div>
+        <div class="row">
+          <button class="btn primary" id="simPlay" type="button">Play</button>
+          <button class="btn" id="simReset" type="button">Reset the view</button>
+          <span class="mono" id="simClock">0:00 / 0:00</span>
+          <span class="topbar-spacer"></span>
+          <span class="pill" id="simMoment"></span>
+        </div>
+        <input id="simScrub" type="range" min="0" max="1000" value="0" aria-label="Scrub the show">
+        <div id="simRails"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="simBack" type="button">Back to the shapes</button>
+        <button class="btn primary" id="simToScore" type="button">See the whole show</button>
+      </div>
+    </section>
+    <section class="screen" id="screen-score" hidden>
+      <div class="screen-head">
+        <h1>The whole show</h1>
+        <p>One row per moment. Nothing here is a step number or a position name.</p>
+      </div>
+      <div class="panel" id="problemPanel" hidden>
+        <div class="panel-head"><h2 id="problemTitle"></h2></div>
+        <div class="show-list" id="problemList"></div>
+      </div>
+      <div class="panel">
+        <div class="score-head">
+          <div>at</div><div>shape</div><div>move / gap</div><div>status</div>
+        </div>
+        <div id="scoreRows"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Take it to the rig</h2><span class="pill" id="scoreVerified"></span></div>
+        <p class="control-label" id="exportNote"></p>
+        <div class="row">
+          <button class="btn primary" id="exportShow" type="button">Export the show file</button>
+          <button class="btn" id="exportTemplate" type="button">Export the template an engineer reads</button>
+          <span class="topbar-spacer"></span>
+          <button class="btn" id="scoreBack" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/cloud-show/shared/hmrs_roles.js?v=1"></script>
+  <script src="/cloud-show/shared/osc_steps.js?v=1"></script>
+  <script src="/cloud-show/shared/rig_model.js?v=1"></script>
+  <script src="/cloud-show/shared/rig_timing.js?v=1"></script>
+  <script src="/cloud-show/shared/rig_show_model.js?v=1"></script>
+  <script src="/cloud-show/shared/show/timing.js?v=1"></script>
+  <script src="/cloud-show/shared/show/score.js?v=1"></script>
+  <script src="/cloud-show/shared/show/shapes.js?v=1"></script>
+  <script src="/cloud-show/shared/show/compile.js?v=1"></script>
+  <script type="importmap">
+    {"imports":{"three":"/cloud-show/vendor/three.module.js","three/addons/":"/cloud-show/vendor/addons/"}}
+  </script>
+  <script src="/cloud-show/cloud-show.js?v=1"></script>
+  <script type="module">
+    import { createShowPreview3D } from '/cloud-show/preview3d.js?v=1';
+    window.createShowPreview3D = createShowPreview3D;
+  </script>
+</body>
+</html>

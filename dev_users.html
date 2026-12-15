@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>SMCI &mdash; User Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --input-bg: #f8fafc;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0; min-height: 100vh; background: #f1f5f9; color: var(--text-main);
+      display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
+    }
+    .wrap { width: 100%; max-width: 620px; }
+    h1 { font-size: 1.5rem; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px; }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 26px; margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .notice {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      color: var(--warn-text); border-radius: 12px; padding: 14px 16px;
+      font-size: 0.83rem; line-height: 1.5; margin-bottom: 20px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 0 0 6px; }
+    input {
+      width: 100%; padding: 11px 13px; font-family: inherit; font-size: 0.92rem;
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 10px; color: var(--text-main); margin-bottom: 16px;
+    }
+    input:focus { outline: none; border-color: var(--accent); background: #fff; }
+    button {
+      width: 100%; padding: 12px 16px; font-family: inherit; font-size: 0.95rem;
+      font-weight: 700; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .alert {
+      border-radius: 10px; padding: 11px 14px; font-size: 0.85rem;
+      font-weight: 600; margin-top: 14px;
+    }
+    .alert.err { background: var(--danger-bg); color: var(--danger); }
+    .alert.ok  { background: var(--success-bg); color: var(--success); }
+    .hidden { display: none; }
+    h2 { font-size: 1rem; font-weight: 700; margin: 0 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th {
+      text-align: left; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700;
+      padding-bottom: 8px; border-bottom: 1px solid var(--card-border);
+    }
+    td { padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+    tr:last-child td { border-bottom: none; }
+    .empty { color: var(--text-muted); font-size: 0.87rem; padding: 8px 0; }
+    .hint { color: var(--text-muted); font-size: 0.78rem; margin: -8px 0 16px; }
+    .current {
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 14px; margin-bottom: 18px; font-size: 0.85rem;
+    }
+    .current .fname { font-weight: 700; margin-bottom: 6px; }
+    .current a {
+      color: var(--accent); word-break: break-all; text-decoration: none;
+      font-size: 0.78rem;
+    }
+    .current a:hover { text-decoration: underline; }
+    .progress {
+      height: 6px; background: var(--card-border); border-radius: 999px;
+      overflow: hidden; margin-top: 12px;
+    }
+    .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+    input[type=file] { padding: 9px 11px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>User Console</h1>
+    <div class="sub">Add or reset a login for the licence generator.</div>
+
+    <div class="notice">
+      This page is reachable only from the machine running the server, and is
+      switched off entirely on Vercel. It has to sit outside the login &mdash;
+      the first user has to come from somewhere &mdash; so where the request
+      comes from is the only thing guarding it. Do not put it behind a public
+      address.
+    </div>
+
+    <div class="card">
+      <h2>Add user</h2>
+      <label for="username">Username</label>
+      <input id="username" autocomplete="off" spellcheck="false" />
+
+      <label for="contact">Contact</label>
+      <input id="contact" autocomplete="off" placeholder="email or phone (optional)" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="new-password" />
+      <div class="hint">At least 8 characters. Stored as a PBKDF2 hash, never as text.</div>
+
+      <label for="confirm">Repeat password</label>
+      <input id="confirm" type="password" autocomplete="new-password" />
+
+      <button id="submitBtn" onclick="addUser()">Add user</button>
+      <div class="alert hidden" id="alert"></div>
+    </div>
+
+    <div class="card">
+      <h2>Existing users</h2>
+      <div id="usersBox"><div class="empty">Loading&hellip;</div></div>
+    </div>
+
+    <div class="card">
+      <h2>App download</h2>
+      <div class="hint" style="margin-top:0">
+        The build customers get after entering their password. Uploading
+        replaces the current one &mdash; only ever one file is kept.
+      </div>
+
+      <div id="currentFile" class="current"><div class="empty">Loading&hellip;</div></div>
+
+      <label for="fileInput">Upload a new build</label>
+      <input id="fileInput" type="file" />
+      <button id="uploadBtn" onclick="uploadFile()">Upload</button>
+      <div class="progress hidden" id="progressWrap"><div id="progressBar"></div></div>
+      <div class="alert hidden" id="uploadAlert"></div>
+    </div>
+  </div>
+
+  <script>
+    // The console is served from a configurable path, so every call is made
+    // relative to wherever this page actually is.
+    const BASE = window.location.pathname.replace(/\/$/, '');
+
+    function showAlert(kind, text) {
+      const el = document.getElementById('alert');
+      el.className = 'alert ' + kind;
+      el.textContent = text;
+    }
+
+    function hideAlert() {
+      document.getElementById('alert').className = 'alert hidden';
+    }
+
+    async function loadUsers() {
+      const box = document.getElementById('usersBox');
+      try {
+        const res = await fetch(BASE + '/users', { credentials: 'same-origin' });
+        const data = await res.json();
+        const items = (data && data.items) || [];
+        if (!items.length) {
+          box.innerHTML = '<div class="empty">No users yet. The first one added here can log in.</div>';
+          return;
+        }
+        const rows = items.map(u =>
+          `<tr><td>${escapeHtml(u.username || '')}</td><td>${escapeHtml(u.contact || '')}</td></tr>`
+        ).join('');
+        box.innerHTML = `<table><thead><tr><th>Username</th><th>Contact</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch (e) {
+        box.innerHTML = '<div class="empty">Could not load users.</div>';
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    async function addUser() {
+      hideAlert();
+      const username = document.getElementById('username').value.trim();
+      const contact = document.getElementById('contact').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (!username || !password) {
+        showAlert('err', 'Username and password are required');
+        return;
+      }
+      if (password !== confirm) {
+        showAlert('err', 'Passwords do not match');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+      try {
+        const res = await fetch(BASE + '/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username, contact, password, confirm })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert('err', (data && data.error) || 'Could not add the user');
+        } else {
+          showAlert('ok', data.message || 'User added');
+          document.getElementById('password').value = '';
+          document.getElementById('confirm').value = '';
+          document.getElementById('username').value = '';
+          document.getElementById('contact').value = '';
+          loadUsers();
+        }
+      } catch (e) {
+        showAlert('err', 'Request failed');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Add user';
+    }
+
+    // ---------------------------------------------------------- app download
+    async function loadFile() {
+      const box = document.getElementById('currentFile');
+      try {
+        const res = await fetch(BASE + '/file', { credentials: 'same-origin' });
+        const data = await res.json();
+        if (!data.file) {
+          box.innerHTML = '<div class="empty">Nothing uploaded yet.</div>';
+          return;
+        }
+        box.innerHTML =
+          `<div class="fname">${escapeHtml(data.file.name)}</div>` +
+          `<a href="${escapeHtml(data.file.url)}" target="_blank" rel="noopener">${escapeHtml(data.file.url)}</a>`;
+      } catch (e) {
+        box.innerHTML = '<div class="empty">Could not read the current file.</div>';
+      }
+    }
+
+    function showUploadAlert(kind, text) {
+      const el = document.getElementById('uploadAlert');
+      el.className = 'alert ' + kind;
+      el.textContent = text;
+    }
+
+    // XHR rather than fetch: it reports upload progress, and a build is big
+    // enough that a button with no feedback looks like a hang.
+    function uploadFile() {
+      const input = document.getElementById('fileInput');
+      const file = input.files && input.files[0];
+      if (!file) {
+        showUploadAlert('err', 'Choose a file first');
+        return;
+      }
+
+      const btn = document.getElementById('uploadBtn');
+      const wrap = document.getElementById('progressWrap');
+      const bar = document.getElementById('progressBar');
+      btn.disabled = true;
+      btn.textContent = 'Uploading…';
+      wrap.classList.remove('hidden');
+      bar.style.width = '0%';
+      document.getElementById('uploadAlert').className = 'alert hidden';
+
+      const form = new FormData();
+      form.append('file', file);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', BASE + '/upload');
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) bar.style.width = Math.round((e.loaded / e.total) * 100) + '%';
+      };
+      xhr.onload = () => {
+        btn.disabled = false;
+        btn.textContent = 'Upload';
+        wrap.classList.add('hidden');
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status === 200 && data.success) {
+          showUploadAlert('ok', data.message || 'Uploaded');
+          input.value = '';
+          loadFile();
+        } else {
+          showUploadAlert('err', data.error || `Upload failed (${xhr.status})`);
+        }
+      };
+      xhr.onerror = () => {
+        btn.disabled = false;
+        btn.textContent = 'Upload';
+        wrap.classList.add('hidden');
+        showUploadAlert('err', 'Upload failed');
+      };
+      xhr.send(form);
+    }
+
+    loadUsers();
+    loadFile();
+  </script>
+</body>
+</html>

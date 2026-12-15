@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMCI Template Editor</title>
+  <link rel="stylesheet" href="/template-editor/template-editor.css?v=calibrated-1">
+</head>
+<body>
+  <div class="shell">
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Show Template Editor</h1>
+          <p>Define the rig, save positions, then start steps from exact video frames.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="importBtn" type="button">Import JSON</button>
+          <button class="btn primary" id="exportBtn" type="button">Export JSON</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="compat-hidden" aria-hidden="true">
+          <b id="statusCount">0 issues</b>
+          <span id="statusText">Ready to build a show.</span>
+        </div>
+      </header>
+
+      <section class="panel active" id="setupPanel">
+        <div class="structure-workbench product-pick" id="structureWorkbench">
+          <div class="surface structure-stage">
+            <div class="structure-toolbar">
+              <div>
+                <h2 id="showTitle">New Show</h2>
+                <span id="slaveSummary">Select product</span>
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn" id="addTrackBtn" type="button">Add Track</button>
+                <button class="btn danger" id="removeTrackBtn" type="button">Remove Track</button>
+              </div>
+            </div>
+            <div class="product-start" id="productStart">
+              <div class="product-start-copy">
+                <h2>Select product</h2>
+                <p>Choose the rig type first. Tracks are added only after this.</p>
+              </div>
+              <div class="product-card-grid">
+                <button type="button" data-product-choice="hmrs_slider">
+                  <b>HMRS Slider</b>
+                  <span>Movement-only pillars on editable tracks.</span>
+                </button>
+                <button type="button" data-product-choice="hmrs">
+                  <b>HMRS (Movement + Rotation)</b>
+                  <span>Each pillar has movement and rotation slaves.</span>
+                </button>
+                <button type="button" data-product-choice="matrix_1row">
+                  <b>Matrix</b>
+                  <span>Column/screen grid setup for matrix products.</span>
+                </button>
+              </div>
+            </div>
+            <canvas id="rigCanvas" width="1180" height="650"></canvas>
+            <div class="structure-status">
+              <span class="pill" id="geometrySummary">Ready</span>
+              <span class="map-hint">Click a track to edit it. Drag the track body or its round endpoints.</span>
+            </div>
+            <div class="compat-hidden" aria-hidden="true">
+              <input id="templateName" value="New Show">
+              <select id="product">
+                <option value="">Select product</option>
+                <option value="hmrs_slider">HMRS Slider</option>
+                <option value="hmrs">HMRS (Movement + Rotation)</option>
+                <option value="matrix_1row">Matrix</option>
+              </select>
+              <input id="pillarCount" type="number" value="0">
+              <input id="trackLength" type="number" value="5">
+              <input id="trackCount" type="number" value="0">
+              <input id="pillarsPerTrack" type="number" value="0">
+              <select id="slaveOrder">
+                <option value="rotation_first">Rotation first</option>
+                <option value="movement_first">Movement first</option>
+              </select>
+              <input id="defaultSpeed" type="number" value="120000">
+              <div id="trackStarts"></div>
+              <table><tbody id="slaveTable"></tbody></table>
+            </div>
+          </div>
+
+          <aside class="surface structure-inspector">
+            <div class="section-head compact-head">
+              <h2>Product</h2>
+            </div>
+            <div class="selected-track product-choice-summary">
+              <h3 id="selectedProductName">No product selected</h3>
+              <button class="btn" id="changeProductBtn" type="button">Change Product</button>
+            </div>
+            <div class="segmented compat-hidden" id="productSegments" role="group" aria-label="Product">
+              <button type="button" data-product="hmrs_slider">HMRS Slider</button>
+              <button type="button" data-product="hmrs">HMRS (Movement + Rotation)</button>
+              <button type="button" data-product="matrix_1row">Matrix</button>
+            </div>
+
+            <div class="track-controls" id="setupControls">
+            <div class="dimension-grid">
+              <div class="control-block">
+                <div class="control-label">LED block width</div>
+                <input id="pillarWidth" type="number" min="0.1" step="0.01" value="0.5">
+              </div>
+              <div class="control-block">
+                <div class="control-label">LED block height</div>
+                <input id="blockHeight" type="number" min="0.1" step="0.01" value="0.5">
+              </div>
+              <div class="control-block">
+                <div class="control-label">Blocks on pillar</div>
+                <input id="blocksPerPillar" type="number" min="1" step="1" value="4">
+              </div>
+            </div>
+            <div class="dimension-summary" id="screenSizeSummary">Pillar size 0.5 m x 2.0 m</div>
+
+            <div class="control-block">
+              <div class="control-label">Video resolution</div>
+              <div class="resolution-row">
+                <input id="videoWidth" type="number" min="1" step="1" value="1920" aria-label="Video width">
+                <span>x</span>
+                <input id="videoHeight" type="number" min="1" step="1" value="1080" aria-label="Video height">
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="selected-track">
+              <div class="control-label">Selected track</div>
+              <h3 id="selectedTrackName">Track 1</h3>
+            </div>
+            <div class="control-grid">
+              <div class="control-block">
+                <div class="control-label">Length</div>
+                <div class="stepper small" data-target="trackLength" data-step="0.5" data-min="0.5">
+                  <button type="button" data-delta="-1">-</button>
+                  <b id="trackLengthValue">5 m</b>
+                  <button type="button" data-delta="1">+</button>
+                </div>
+              </div>
+              <div class="control-block">
+                <div class="control-label">Pillars</div>
+                <div class="stepper small" data-target="trackPillars" data-step="1" data-min="1">
+                  <button type="button" data-delta="-1">-</button>
+                  <b id="trackPillarsValue">4</b>
+                  <button type="button" data-delta="1">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-block endpoint-edit-note">
+              <div class="control-label">Track editing</div>
+              <p>Drag the track body to move it. Drag either round endpoint to rotate and resize it.</p>
+            </div>
+
+            <div class="control-block canvas-only-controls" hidden>
+              <div class="control-label">Track placement</div>
+              <div class="track-nudge">
+                <button type="button" id="trackLeftBtn">Left</button>
+                <button type="button" id="trackUpBtn">Up</button>
+                <button type="button" id="trackDownBtn">Down</button>
+                <button type="button" id="trackRightBtn">Right</button>
+              </div>
+              <div class="stepper small" data-target="trackAngle" data-step="5" data-min="-180">
+                <button type="button" data-delta="-1">Rotate -</button>
+                <b id="trackAngleValue">0 deg</b>
+                <button type="button" data-delta="1">Rotate +</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label">Mark 0 position</div>
+              <div class="segmented small three" id="zeroSegments">
+                <button type="button" data-zero="left" class="active">Left point</button>
+                <button type="button" data-zero="center">Center point</button>
+                <button type="button" data-zero="right">Right point</button>
+              </div>
+              <div class="zero-note" id="zeroNote">Positive movement goes from 0 toward the far end.</div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label">Order</div>
+              <div class="segmented small two" id="orderSegments">
+                <button type="button" data-order="forward" class="active">Forward</button>
+                <button type="button" data-order="reverse">Reverse</button>
+              </div>
+            </div>
+
+            <div class="travel-pill" id="travelSummary">Travel 0.00 m / 3.00 m</div>
+            <label class="control-block">Max distance
+              <input id="maxDistanceInput" type="number" min="0" step="0.01" value="0">
+              <span class="zero-note" id="maxDistanceNote">Available 0 m</span>
+            </label>
+            <button class="btn primary wide-action" id="nextSetupBtn" type="button">Next</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel" id="positionsPanel">
+        <div class="panel-grid">
+          <form class="surface form" id="positionForm">
+            <div class="section-head">
+              <h2>Position Library</h2>
+              <span class="pill" id="positionValidation">Validated</span>
+            </div>
+            <label>Name<input id="positionName" value="Spread Once"></label>
+            <div class="control-block">
+              <div class="control-label">Position Values</div>
+              <div class="slave-value-grid" id="positionValueGrid"></div>
+              <textarea id="positionValues" rows="4" spellcheck="false" hidden>1, 0, 0, -1</textarea>
+            </div>
+            <div class="row">
+              <button class="btn" id="backPositionBtn" type="button">Back</button>
+              <button class="btn primary" id="savePositionBtn" type="button">Save Position</button>
+              <button class="btn" id="clearPositionBtn" type="button">Clear</button>
+              <button class="btn primary" id="nextPositionBtn" type="button">Next</button>
+            </div>
+            <div class="hint">Values are movement positions in meters, one per pillar or movement slave.</div>
+            <div class="saved-position-library">
+              <div class="section-head compact">
+                <h3>Saved Positions</h3>
+                <span class="pill" id="positionCount">0 saved</span>
+              </div>
+              <div class="position-list" id="positionList"></div>
+            </div>
+          </form>
+
+          <div class="surface">
+            <div class="section-head">
+              <h2>Live Preview</h2>
+              <span class="pill">Preview</span>
+            </div>
+            <div class="position-preview-tracks" id="positionPreviewTracks"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="showPanel">
+        <div class="show-stage-layout">
+          <div class="rig-3d-section">
+            <div class="rig-3d-heading">
+              <div>
+                <h2>3D Product View</h2>
+                <span id="rig3dProduct" class="rig-3d-subtitle">Rig preview</span>
+              </div>
+              <div class="show-stage-actions">
+                <span class="show-video-name" id="showVideoName">No video selected</span>
+                <label class="btn video-import">Upload Video<input id="videoFile" type="file" accept="video/*"></label>
+                <button class="btn" id="rig3dReset" type="button" title="Reset 3D camera view">Reset View</button>
+              </div>
+            </div>
+            <video id="video" class="show-video-source" playsinline preload="metadata"></video>
+            <div id="rig3dViewport" class="rig-3d-viewport" aria-label="Interactive 3D product view"></div>
+          </div>
+          <aside class="show-steps">
+            <div class="show-steps-head"><h2>Steps</h2><span id="showStepCount">0</span></div>
+            <div id="showStepList" class="show-step-list"></div>
+            <details class="manual-step-details" id="manualStepDetails">
+              <summary>Manual Step Editing</summary>
+              <form class="form" id="stepForm">
+                <div class="section-head"><h2>Manual Step</h2><span class="pill" id="heldFrame">No frame held</span></div>
+                <div class="row">
+                  <label>Start Time (s)<input id="stepStart" type="number" min="0" step="0.01" value="0"></label>
+                  <label>Delay (s)<input id="stepDelay" type="number" min="0" step="0.1" value="2"></label>
+                </div>
+                <label>Position<select id="stepPosition"></select></label>
+                <div class="row">
+                  <label>Speed<input id="stepSpeed" type="number" min="1" step="1000" value="120000"></label>
+                  <label>Order
+                    <select id="stepOrder">
+                      <option value="dynamic">Automatic by track safety</option>
+                      <option value="define">Manual pillar order</option>
+                    </select>
+                  </label>
+                </div>
+                <label id="manualOrderWrap">Manual Order<input id="manualOrder" placeholder="2, 1, 4, 3"></label>
+                <div class="row">
+                  <button class="btn primary" id="saveStepBtn" type="button">Add Step</button>
+                  <button class="btn danger" id="deleteStepBtn" type="button">Delete Selected</button>
+                </div>
+              </form>
+            </details>
+          </aside>
+        </div>
+
+        <section class="show-timeline" id="showTimeline" hidden>
+          <div class="show-timeline-toolbar">
+            <button class="timeline-play" id="timelinePlayPause" type="button" title="Play video" aria-label="Play video">&#9654;</button>
+            <span class="show-timeline-title">Video Timeline</span>
+            <span class="show-timeline-clock" id="videoTime">0.00s / 0.00s</span>
+            <div class="timeline-step-tools">
+              <button id="timelineAddStep" type="button">Add Step</button>
+            </div>
+            <span id="timelineStatus" class="timeline-status" aria-live="polite">Ready</span>
+            <details class="timeline-settings">
+              <summary title="Timeline settings" aria-label="Timeline settings">&#9881;</summary>
+              <div class="timeline-settings-panel">
+                <label class="timeline-speed">Speed<input id="timelineSpeed" type="number" min="1" step="1000" value="120000"></label>
+                <label class="timeline-zoom">Zoom<input id="timelineZoom" type="range" min="12" max="120" step="2" value="18"></label>
+              </div>
+            </details>
+          </div>
+          <div class="timeline-scroller" id="timelineScroller">
+            <div class="timeline-track" id="timeline">
+              <div class="timeline-ruler" id="timelineRuler"></div>
+              <div class="timeline-lane" id="timelineLane"></div>
+              <div class="timeline-playhead" id="timelinePlayhead"></div>
+            </div>
+          </div>
+        </section>
+
+        <dialog id="captureDialog" class="capture-dialog" aria-labelledby="captureTitle">
+          <div class="capture-head">
+            <div><h2 id="captureTitle">Add Step From Video</h2><span id="captureStartLabel"></span></div>
+            <button class="btn" id="captureClose" type="button" title="Close step dialog">Close</button>
+          </div>
+          <div class="capture-body">
+            <div class="capture-layout">
+              <aside class="capture-timestamps">
+                <label for="captureTimestampInput">Paste Timestamps</label>
+                <textarea id="captureTimestampInput" rows="5" spellcheck="false" placeholder="00:15&#10;00:37&#10;00:45"></textarea>
+                <div id="captureTimestampError" class="capture-timestamp-error" role="alert"></div>
+                <div id="captureTimestampList" class="capture-timestamp-list" aria-label="Video timestamp intervals"></div>
+              </aside>
+              <div class="capture-fields">
+                <div id="capturePositions"></div>
+                <button class="btn" id="captureAddPosition" type="button">Add Position</button>
+                <label class="capture-finish-toggle"><input id="captureFinish" type="checkbox" checked> Finish position</label>
+                <div id="captureFinishPositions"></div>
+                <label class="capture-end">End Time (s)<input id="captureEnd" type="number" min="0" step="0.01"></label>
+                <div id="captureTiming" class="capture-timing" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+          <div class="capture-footer">
+            <span id="captureError" role="alert"></span>
+            <button class="btn" id="captureCancel" type="button">Cancel</button>
+            <button class="btn primary" id="captureSubmit" type="button">Create Block</button>
+          </div>
+        </dialog>
+      </section>
+
+      <section class="panel" id="previewPanel">
+        <div class="preview-grid">
+          <div class="surface">
+            <div class="section-head">
+              <h2>Final Show Preview</h2>
+              <span class="pill" id="previewStatus">Ready</span>
+            </div>
+            <canvas id="previewCanvas" width="980" height="520"></canvas>
+          </div>
+          <div class="surface">
+            <div class="section-head">
+              <h2>Steps</h2>
+              <span class="pill" id="stepCount">0</span>
+            </div>
+            <div class="step-list" id="stepList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="importmap">
+    {"imports":{"three":"/template-editor/vendor/three.module.js","three/addons/":"/template-editor/vendor/addons/"}}
+  </script>
+  <script type="module" src="/template-editor/rig-preview-3d.js?v=workspace-1"></script>
+  <script src="/template-editor/template-editor.js?v=calibrated-1"></script>
+</body>
+</html>

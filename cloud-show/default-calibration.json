@@ -1,0 +1,19 @@
+{
+  "rig_name": "HMRS bench rig (shipped default)",
+  "captured_at": "2026-09-08",
+  "note": "Measured on a 4-pillar HMRS slider. Predictions made against these are marked unverified: use them to design, never to promise a timing on a different rig.",
+  "movement_velocity": 150000,
+  "movement_distance": 1.0,
+  "movement_duration": 7.842,
+  "movement_accel": 75000,
+  "movement_decel": 75000,
+  "movement_samples": [
+    { "distance": 0.3,    "duration": 4.194, "velocity": 150000, "accel": 75000, "decel": 75000 },
+    { "distance": 0.35,   "duration": 4.419, "velocity": 150000, "accel": 75000, "decel": 75000 },
+    { "distance": 0.5001, "duration": 5.174, "velocity": 150000, "accel": 75000, "decel": 75000 },
+    { "distance": 0.6,    "duration": 5.725, "velocity": 150000, "accel": 75000, "decel": 75000 },
+    { "distance": 0.65,   "duration": 5.84,  "velocity": 150000, "accel": 75000, "decel": 75000 },
+    { "distance": 0.7001, "duration": 6.288, "velocity": 150000, "accel": 75000, "decel": 75000 },
+    { "distance": 1.0,    "duration": 7.842, "velocity": 150000, "accel": 75000, "decel": 75000 }
+  ]
+}

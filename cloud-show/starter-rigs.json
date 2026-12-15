@@ -1,0 +1,50 @@
+[
+  {
+    "version": 1,
+    "name": "One straight track, 4 pillars",
+    "product": "hmrs_slider",
+    "pillar_width_m": 0.5,
+    "turn_deg": 0,
+    "screen": { "width_m": 0.5, "height_m": 2.0, "bottom_m": 0.1 },
+    "rotation_first": true,
+    "tracks": [
+      { "name": "Track 1", "a": [0, 0], "deg": 0, "length_m": 5.0, "zero_m": 2.5,
+        "plus": "toward_b", "cable_in": "a", "pillars": 4, "home": "centred",
+        "front": "left", "screens": "front" }
+    ]
+  },
+  {
+    "version": 1,
+    "name": "Two facing tracks, 4 pillars each",
+    "product": "hmrs_slider",
+    "pillar_width_m": 0.5,
+    "turn_deg": 0,
+    "screen": { "width_m": 0.5, "height_m": 2.0, "bottom_m": 0.1 },
+    "rotation_first": true,
+    "tracks": [
+      { "name": "Track 1", "a": [0, 0], "deg": 0, "length_m": 5.0, "zero_m": 2.5,
+        "plus": "toward_b", "cable_in": "a", "pillars": 4, "home": "centred",
+        "front": "left", "screens": "front" },
+      { "name": "Track 2", "a": [0, 4], "deg": 0, "length_m": 5.0, "zero_m": 2.5,
+        "plus": "toward_b", "cable_in": "a", "pillars": 4, "home": "centred",
+        "front": "right", "screens": "front" }
+    ]
+  },
+  {
+    "version": 1,
+    "name": "Corner, 8 pillars from the centre",
+    "product": "hmrs_slider",
+    "pillar_width_m": 0.5,
+    "turn_deg": 0,
+    "screen": { "width_m": 0.5, "height_m": 1.0, "bottom_m": 0.01 },
+    "rotation_first": true,
+    "tracks": [
+      { "name": "Track 1", "a": [0, -1], "deg": 0, "length_m": 2.5, "zero_m": 2.5,
+        "plus": "toward_a", "cable_in": "a", "pillars": 4, "home": "packed",
+        "front": "left", "screens": "front" },
+      { "name": "Track 2", "a": [2.9, 1.7], "deg": 270, "length_m": 2.5, "zero_m": 2.5,
+        "plus": "toward_a", "cable_in": "b", "pillars": 4, "home": "packed",
+        "front": "right", "screens": "front" }
+    ]
+  }
+]
